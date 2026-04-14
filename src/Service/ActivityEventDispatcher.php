@@ -38,12 +38,13 @@ class ActivityEventDispatcher
     {
         $eventName = ActivityEvent::getEventName(null === $ressource ? $ressourceClass : \get_class($ressource), $action);
 
-        $identifier = $this->security->getUser() ? $this->security->getUser()->getUserIdentifier() : 'system';
+        $securityUser = $this->security->getUser();
+        $identifier = $securityUser ? $securityUser->getUserIdentifier() : 'SYSTEM';
 
         /** @var User|null $user */
-        $user = $this->userRepository->findByEmailOrPhone($identifier);
+        $user = $securityUser instanceof User ? $securityUser : $this->userRepository->findByEmailOrPhone($identifier);
         
-        if ($this->security->getUser())
+        if ($securityUser && $user)
             $this->bus->dispatch(new UserActivityLoggedMessage( 
                 $user->getId(),
                 new \DateTimeImmutable(),
@@ -53,6 +54,8 @@ class ActivityEventDispatcher
                 $ressource?->getId(),
                 $activityDescription,
             ));
+        elseif ($securityUser && !$user)
+            $this->logger->warning(sprintf('Cannot resolve authenticated user "%s" for activity logging', $identifier));
 
         return $this->dispatcher->dispatch(new ActivityEvent(
             $ressource,

@@ -132,7 +132,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
     #[ORM\Column(name: 'US_PASSWORD', nullable: true)]
     private ?string $password = null;
 
-    public ?string $plainPassword;
+    public ?string $plainPassword = null;
 
     #[ORM\Column(name: 'US_PHONE', length: 15, nullable: true)]
     #[Groups(['user:get'])]

@@ -64,10 +64,26 @@ class UserManager
         
         $user = $this->findUser($userId);
 
-        $user->setEmail($model->email);
-        $user->setPhone($model->phone); 
-        $user->setDisplayName($model->displayName);
-        $user->setUpdatedAt(new \DateTimeImmutable('now'));
+        $changed = false;
+
+        if (null !== $model->email) {
+            $user->setEmail($model->email);
+            $changed = true;
+        }
+
+        if (null !== $model->phone) {
+            $user->setPhone($model->phone);
+            $changed = true;
+        }
+
+        if (null !== $model->displayName) {
+            $user->setDisplayName($model->displayName);
+            $changed = true;
+        }
+
+        if ($changed) {
+            $user->setUpdatedAt(new \DateTimeImmutable('now'));
+        }
         
         $this->em->flush();
         

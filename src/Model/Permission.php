@@ -4,7 +4,7 @@ namespace App\Model;
 
 class Permission {
 
-    private ?string $description;
+    private ?string $description = null;
 
     public function __construct(private string $permissionId, private string $label)
     {
