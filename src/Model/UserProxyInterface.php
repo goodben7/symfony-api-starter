@@ -4,24 +4,14 @@ namespace App\Model;
 
 interface UserProxyInterface
 {
-    // 🔐 Administration plateforme
-    public const string PERSON_SUPER_ADMIN = 'SPADM'; // super admin plateforme (toi / équipe technique)
-    public const string PERSON_ADMIN = 'ADM';         // admin technique
+    public const string PERSON_PLATFORM_SUPER_ADMIN = 'SPADM';
+    public const string PERSON_PLATFORM_ADMIN = 'ADM';
 
-    // 🏛️ Administration publique (institution)
-    public const string PERSON_GOV_ADMIN = 'GOVADM';  // admin institution (ministère)
-    
-    // 👥 Ressources humaines (recrutement)
-    public const string PERSON_RECRUITER = 'REC';     // agent RH qui gère les offres
-    public const string PERSON_HR_MANAGER = 'HRM';    // responsable RH (validation)
-
-    // 🧑‍⚖️ Commission / jury (important pour concours)
-    public const string PERSON_EVALUATOR = 'EVAL';    // évaluateur / jury de recrutement
-
-    // 📊 Supervision / contrôle
-    public const string PERSON_AUDITOR = 'AUD';       // contrôle / inspection / transparence
-
-    // 👤 Utilisateurs finaux
-    public const string PERSON_CANDIDATE = 'CND';     // candidat (principal pour ton MVP)
+    public const string PERSON_ORGANIZATION_ADMIN = 'GOVADM';
+    public const string PERSON_STAFF = 'REC';
+    public const string PERSON_MANAGER = 'HRM';
+    public const string PERSON_REVIEWER = 'EVAL';
+    public const string PERSON_AUDITOR = 'AUD';
+    public const string PERSON_USER = 'CND';
 
 }

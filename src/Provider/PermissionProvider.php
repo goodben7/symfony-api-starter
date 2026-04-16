@@ -10,12 +10,15 @@ use App\Model\Permission;
 
 class PermissionProvider implements ProviderInterface
 {
+    public function __construct(private readonly PermissionManager $permissionManager)
+    {
+    }
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
         $list = [];
         /** @var Permission $p */
-        foreach (PermissionManager::getInstance()->getPermissions() as $p) {
+        foreach ($this->permissionManager->getPermissions() as $p) {
             $list[] = PermissionResource::fromModel($p);   
         }
 

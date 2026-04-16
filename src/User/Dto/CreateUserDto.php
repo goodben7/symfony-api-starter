@@ -1,14 +1,13 @@
 <?php
 
-namespace App\Dto;
+namespace App\User\Dto;
 
-use App\Entity\Profile;
+use App\Profile\Entity\Profile;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class CreateUserDto
 {
     public function __construct(
-        
         #[Assert\Email]
         public ?string $email = null,
 
@@ -25,7 +24,6 @@ class CreateUserDto
 
         #[Assert\Length(max: 120)]
         public ?string $displayName = null,
-    )
-    {
+    ) {
     }
 }

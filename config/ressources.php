@@ -2,14 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Entity\Profile;
-use App\Entity\User;
-use App\Model\Ressource;
-
-
 return static function (): iterable {
+    $app = require __DIR__ . '/app.php';
+    $resources = $app['resources'] ?? null;
 
-    yield Ressource::new("user", User::class, "US", true);
-    yield Ressource::new("profile", Profile::class, "PR", true);
+    if (!is_callable($resources)) {
+        throw new RuntimeException('Invalid app configuration: missing "resources" callable.');
+    }
 
+    return $resources();
 };

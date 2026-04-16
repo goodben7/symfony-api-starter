@@ -2,8 +2,8 @@
 
 namespace App\MessageHandler\Query;
 
-use App\Entity\User;
-use App\Repository\UserRepository;
+use App\User\Entity\User;
+use App\User\Repository\UserRepository;
 use App\Message\Query\GetUserDetails;
 use App\Message\Query\QueryHandlerInterface;
 

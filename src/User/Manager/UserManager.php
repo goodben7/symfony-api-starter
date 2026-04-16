@@ -1,17 +1,16 @@
 <?php
 
-namespace App\Manager;
+namespace App\User\Manager;
 
-use App\Entity\User;
-use App\Model\NewUserModel;
-use App\Model\UpdateUserModel;
-use App\Service\ActivityEventDispatcher;
-use Doctrine\ORM\EntityManagerInterface;
-use App\Exception\UnavailableDataException;
 use App\Exception\InvalidActionInputException;
+use App\Exception\UnavailableDataException;
 use App\Exception\UnauthorizedActionException;
+use App\Service\ActivityEventDispatcher;
+use App\User\Entity\User;
+use App\User\Model\NewUserModel;
+use App\User\Model\UpdateUserModel;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-
 
 class UserManager
 {
@@ -19,11 +18,11 @@ class UserManager
         private EntityManagerInterface $em,
         private UserPasswordHasherInterface $hasher,
         private ActivityEventDispatcher $eventDispatcher,
-    ) {  
+    ) {
     }
 
-    public function createFrom(NewUserModel $model): User { 
-
+    public function createFrom(NewUserModel $model): User
+    {
         $user = new User();
 
         $user->setEmail($model->email);
@@ -44,9 +43,8 @@ class UserManager
         return $user;
     }
 
-    public function create(User $user): User 
+    public function create(User $user): User
     {
-
         if ($user->getPlainPassword()) {
             $user->setPassword($this->hasher->hashPassword($user, $user->getPlainPassword()));
             $user->eraseCredentials();
@@ -59,9 +57,9 @@ class UserManager
 
         return $user;
     }
-    
-    public function updateFrom(string $userId, UpdateUserModel $model): User {
-        
+
+    public function updateFrom(string $userId, UpdateUserModel $model): User
+    {
         $user = $this->findUser($userId);
 
         $changed = false;
@@ -84,33 +82,21 @@ class UserManager
         if ($changed) {
             $user->setUpdatedAt(new \DateTimeImmutable('now'));
         }
-        
+
         $this->em->flush();
-        
+
         return $user;
     }
 
-    private function findUser(string $userId): User 
-    {
-        $user = $this->em->find(User::class, $userId);
-
-        if (null === $user) {
-            throw new UnavailableDataException(sprintf('cannot find user with id: %s', $userId));
-        }
-
-        return $user; 
-    }
-
-    public function changePassword(string $userId, string $actualPassword, string $newPassword): User 
+    public function changePassword(string $userId, string $actualPassword, string $newPassword): User
     {
         $user = $this->findUser($userId);
-
 
         if (!$this->hasher->isPasswordValid($user, $actualPassword)) {
             throw new InvalidActionInputException('the submitted actual password is not correct');
         }
 
-        $user->setPassword($this->hasher->hashPassword($user, $newPassword)); 
+        $user->setPassword($this->hasher->hashPassword($user, $newPassword));
         $user->setUpdatedAt(new \DateTimeImmutable('now'));
         $user->setMustChangePassword(true);
 
@@ -120,7 +106,8 @@ class UserManager
         return $user;
     }
 
-    public function delete(string $userId): void {
+    public function delete(string $userId): void
+    {
         $user = $this->findUser($userId);
 
         if ($user->isDeleted()) {
@@ -148,5 +135,15 @@ class UserManager
 
         return $user;
     }
-    
+
+    private function findUser(string $userId): User
+    {
+        $user = $this->em->find(User::class, $userId);
+
+        if (null === $user) {
+            throw new UnavailableDataException(sprintf('cannot find user with id: %s', $userId));
+        }
+
+        return $user;
+    }
 }

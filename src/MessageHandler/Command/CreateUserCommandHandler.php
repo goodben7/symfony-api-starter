@@ -2,9 +2,9 @@
 
 namespace App\MessageHandler\Command;
 
-use App\Entity\User;
-use App\Model\NewUserModel;
-use App\Manager\UserManager;
+use App\User\Entity\User;
+use App\User\Manager\UserManager;
+use App\User\Model\NewUserModel;
 use Psr\Log\LoggerInterface;
 use App\Message\Command\CreateUserCommand;
 use App\Message\Command\CommandHandlerInterface;

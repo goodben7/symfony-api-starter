@@ -2,9 +2,9 @@
 
 namespace App\Service;
 
-use App\Entity\User;
 use App\Event\ActivityEvent;
-use App\Repository\UserRepository;
+use App\User\Entity\User;
+use App\User\Repository\UserRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use App\Message\UserActivityLoggedMessage;
 use Psr\Log\LoggerInterface;

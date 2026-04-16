@@ -4,7 +4,7 @@ namespace App\Model;
 
 class Ressource {
 
-    public const string DEFAULT_PREFIX = 'SN';
+    public const string DEFAULT_PREFIX = 'ID';
 
     private string $name;
     

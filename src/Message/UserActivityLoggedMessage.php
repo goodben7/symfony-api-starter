@@ -1,7 +1,7 @@
 <?php
 namespace App\Message;
 
-use App\Entity\User;
+use App\User\Entity\User;
 
 class UserActivityLoggedMessage
 {

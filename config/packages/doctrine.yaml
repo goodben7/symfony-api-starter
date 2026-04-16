@@ -12,14 +12,26 @@ doctrine:
         naming_strategy: doctrine.orm.naming_strategy.underscore
         identity_generation_preferences:
             Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
-        auto_mapping: true
+        auto_mapping: false
         mappings:
-            App:
+            User:
                 type: attribute
                 is_bundle: false
-                dir: '%kernel.project_dir%/src/Entity'
-                prefix: 'App\Entity'
-                alias: App
+                dir: '%kernel.project_dir%/src/User/Entity'
+                prefix: 'App\User\Entity'
+                alias: User
+            Profile:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Profile/Entity'
+                prefix: 'App\Profile\Entity'
+                alias: Profile
+            Activity:
+                type: attribute
+                is_bundle: false
+                dir: '%kernel.project_dir%/src/Activity/Entity'
+                prefix: 'App\Activity\Entity'
+                alias: Activity
 
 when@test:
     doctrine:

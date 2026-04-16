@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Dto;
+namespace App\User\Dto;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
 class ChangePasswordDto
 {
-    #[Assert\NotNull()]
-    #[Assert\NotBlank()]
+    #[Assert\NotNull]
+    #[Assert\NotBlank]
     public string $actualPassword;
 
-    #[Assert\NotNull()]
-    #[Assert\NotBlank()]
+    #[Assert\NotNull]
+    #[Assert\NotBlank]
     public string $newPassword;
 }

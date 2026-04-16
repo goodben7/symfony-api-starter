@@ -2,7 +2,7 @@
 
 namespace App\MessageHandler;
 
-use App\Entity\Activity;
+use App\Activity\Entity\Activity;
 use Psr\Log\LoggerInterface;
 use App\Repository\RessourceRepository;
 use Doctrine\ORM\EntityManagerInterface;

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Entity;
+namespace App\User\Entity;
 
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
@@ -15,20 +15,21 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use App\Doctrine\IdGenerator;
-use App\Dto\ChangePasswordDto;
-use App\Dto\CreateUserDto;
-use App\Dto\UpdateUserDto;
 use App\Enum\EntityType;
 use App\Manager\PermissionManager;
 use App\Model\RessourceInterface;
 use App\Model\UserProxyInterface;
-use App\Provider\UserInfoProvider;
-use App\Repository\UserRepository;
-use App\State\ChangeUserPasswordProcessor;
-use App\State\CreateUserProcessor;
-use App\State\DeleteUserProcessor;
-use App\State\ToggleLockUserProcessor;
-use App\State\UpdateUserProcessor;
+use App\Profile\Entity\Profile;
+use App\User\Dto\ChangePasswordDto;
+use App\User\Dto\CreateUserDto;
+use App\User\Dto\UpdateUserDto;
+use App\User\Provider\UserInfoProvider;
+use App\User\Repository\UserRepository;
+use App\User\State\ChangeUserPasswordProcessor;
+use App\User\State\CreateUserProcessor;
+use App\User\State\DeleteUserProcessor;
+use App\User\State\ToggleLockUserProcessor;
+use App\User\State\UpdateUserProcessor;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -44,11 +45,11 @@ use Symfony\Component\Validator\Constraints as Assert;
     uriTemplate: 'users/about',
     security: 'is_granted("ROLE_USER")',
     normalizationContext: ['groups' => 'user:get'],
-    provider: UserInfoProvider::class, 
+    provider: UserInfoProvider::class,
 )]
 #[ApiResource(
-    normalizationContext: ['groups' => 'user:get'], 
-    operations:[
+    normalizationContext: ['groups' => 'user:get'],
+    operations: [
         new Get(
             security: 'is_granted("ROLE_USER_DETAILS")',
             provider: ItemProvider::class
@@ -59,30 +60,30 @@ use Symfony\Component\Validator\Constraints as Assert;
         ),
         new Post(
             security: 'is_granted("ROLE_USER_CREATE")',
-            input: CreateUserDto::class, 
-            processor: CreateUserProcessor::class, 
+            input: CreateUserDto::class,
+            processor: CreateUserProcessor::class,
         ),
         new Patch(
             security: 'is_granted("ROLE_USER_EDIT")',
-            input: UpdateUserDto::class,  
-            processor: UpdateUserProcessor::class, 
+            input: UpdateUserDto::class,
+            processor: UpdateUserProcessor::class,
         ),
         new Patch(
-            uriTemplate: "users/{id}/credentials",
+            uriTemplate: 'users/{id}/credentials',
             security: 'is_granted("ROLE_USER_CHANGE_PWD", object)',
-            input: ChangePasswordDto::class, 
-            processor: ChangeUserPasswordProcessor::class, 
-        ), 
+            input: ChangePasswordDto::class,
+            processor: ChangeUserPasswordProcessor::class,
+        ),
         new Delete(
             security: 'is_granted("ROLE_USER_DELETE")',
-            processor: DeleteUserProcessor::class  
+            processor: DeleteUserProcessor::class
         ),
         new Post(
-            uriTemplate: "users/{id}/lock_toggle",
+            uriTemplate: 'users/{id}/lock_toggle',
             status: 200,
             denormalizationContext: ['groups' => 'user:lock'],
             security: 'is_granted("ROLE_USER_LOCK")',
-            processor: ToggleLockUserProcessor::class 
+            processor: ToggleLockUserProcessor::class
         )
     ]
 )]
@@ -98,18 +99,18 @@ use Symfony\Component\Validator\Constraints as Assert;
     'isConfirmed' => 'exact',
     'mustChangePassword' => 'exact',
     'holderId' => 'exact',
-    "holderType" => 'exact',
+    'holderType' => 'exact',
 ])]
 #[ApiFilter(OrderFilter::class, properties: ['createdAt', 'updatedAt'])]
 #[ApiFilter(DateFilter::class, properties: ['createdAt', 'updatedAt'])]
 class User implements UserInterface, PasswordAuthenticatedUserInterface, RessourceInterface
 {
-    public const string ID_PREFIX = "US";
-    
-    public const string EVENT_USER_CREATED = "registrated";
+    public const string ID_PREFIX = 'US';
+
+    public const string EVENT_USER_CREATED = 'registrated';
 
     #[ORM\Id]
-    #[ORM\GeneratedValue( strategy: 'CUSTOM')]
+    #[ORM\GeneratedValue(strategy: 'CUSTOM')]
     #[ORM\CustomIdGenerator(IdGenerator::class)]
     #[ORM\Column(name: 'US_ID', length: 16)]
     #[Groups(['user:get'])]
@@ -119,16 +120,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
     #[Groups(['user:get'])]
     private ?string $email = null;
 
-    /**
-     * @var list<string> The user roles
-     */
     #[ORM\Column(name: 'US_ROLES')]
     #[Groups(['user:get'])]
     private array $roles = [];
 
-    /**
-     * @var string The hashed password
-     */
     #[ORM\Column(name: 'US_PASSWORD', nullable: true)]
     private ?string $password = null;
 
@@ -165,7 +160,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(name: 'US_PROFILE', nullable: true, referencedColumnName: 'PR_ID')]
     #[Groups(['user:get'])]
-    private ?Profile $profile = null; 
+    private ?Profile $profile = null;
 
     #[ORM\Column(name: 'US_HOLDER_ID', length: 16, nullable: true)]
     #[Groups(['user:get'])]
@@ -201,40 +196,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
         return $this;
     }
 
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
     public function getUserIdentifier(): string
     {
         return (string) ($this->email ?: $this->phone);
     }
 
-    /**
-     * @see UserInterface
-     *
-     * @return list<string>
-     */
     public function getRoles(): array
     {
-        // guarantee every user at least has ROLE_USER
         $roles[] = 'ROLE_USER';
         $roles[] = $this->getPersonRole();
 
-        if (UserProxyInterface::PERSON_SUPER_ADMIN === $this->personType) {
-            $roles = array_merge($roles, array_values((array)PermissionManager::getInstance()->getPermissionsAsListChoices()));
+        if (UserProxyInterface::PERSON_PLATFORM_SUPER_ADMIN === $this->personType) {
+            $roles = array_merge($roles, array_values((array) PermissionManager::getInstance()->getPermissionsAsListChoices()));
         } elseif (null !== $this->profile) {
             $roles = array_merge($roles, $this->profile->getPermission());
         }
-        
+
         return array_values(array_unique($roles));
-    
     }
 
-    /**
-     * @param list<string> $roles
-     */
     public function setRoles(array $roles): static
     {
         $this->roles = $roles;
@@ -242,9 +222,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
         return $this;
     }
 
-    /**
-     * @see PasswordAuthenticatedUserInterface
-     */
     public function getPassword(): ?string
     {
         return $this->password;
@@ -257,13 +234,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
         return $this;
     }
 
-    /**
-     * Ensure the session doesn't contain actual password hashes by CRC32C-hashing them, as supported since Symfony 7.3.
-     */
     public function __serialize(): array
     {
         $data = (array) $this;
-        $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+        $data["\0" . self::class . "\0password"] = hash('crc32c', $this->password);
 
         return $data;
     }
@@ -271,7 +245,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
     #[\Deprecated]
     public function eraseCredentials(): void
     {
-        // @deprecated, to be removed when upgrading to Symfony 8
     }
 
     public function getPhone(): ?string
@@ -383,19 +356,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
         return $this;
     }
 
-    /**
-     * Get the value of plainPassword
-     */ 
     public function getPlainPassword(): string|null
     {
         return $this->plainPassword;
     }
 
-    /**
-     * Set the value of plainPassword
-     *
-     * @return  self
-     */ 
     public function setPlainPassword(string $plainPassword): static
     {
         $this->plainPassword = $plainPassword;
@@ -403,19 +368,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
         return $this;
     }
 
-    /**
-     * Get the value of profile
-     */ 
     public function getProfile(): Profile|null
     {
         return $this->profile;
     }
 
-    /**
-     * Set the value of profile
-     *
-     * @return  self
-     */ 
     public function setProfile(?Profile $profile): static
     {
         $this->profile = $profile;
@@ -426,14 +383,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
     private function getPersonRole(): string
     {
         return match ($this->personType) {
-            UserProxyInterface::PERSON_SUPER_ADMIN => 'ROLE_SUPER_ADMIN',
-            UserProxyInterface::PERSON_ADMIN => 'ROLE_ADMIN',
-            UserProxyInterface::PERSON_GOV_ADMIN => 'ROLE_GOV_ADMIN',
-            UserProxyInterface::PERSON_RECRUITER => 'ROLE_RECRUITER',
-            UserProxyInterface::PERSON_HR_MANAGER => 'ROLE_HR_MANAGER',
-            UserProxyInterface::PERSON_EVALUATOR => 'ROLE_EVALUATOR',
+            UserProxyInterface::PERSON_PLATFORM_SUPER_ADMIN => 'ROLE_SUPER_ADMIN',
+            UserProxyInterface::PERSON_PLATFORM_ADMIN => 'ROLE_ADMIN',
+            UserProxyInterface::PERSON_ORGANIZATION_ADMIN => 'ROLE_ORG_ADMIN',
+            UserProxyInterface::PERSON_STAFF => 'ROLE_STAFF',
+            UserProxyInterface::PERSON_MANAGER => 'ROLE_MANAGER',
+            UserProxyInterface::PERSON_REVIEWER => 'ROLE_REVIEWER',
             UserProxyInterface::PERSON_AUDITOR => 'ROLE_AUDITOR',
-            UserProxyInterface::PERSON_CANDIDATE => 'ROLE_CANDIDATE',
+            UserProxyInterface::PERSON_USER => 'ROLE_USER',
             default => 'ROLE_USER',
         };
     }
@@ -441,28 +398,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
     public static function getAcceptedPersonList(): array
     {
         return [
-            UserProxyInterface::PERSON_SUPER_ADMIN,
-            UserProxyInterface::PERSON_ADMIN,
-            UserProxyInterface::PERSON_GOV_ADMIN,
-            UserProxyInterface::PERSON_RECRUITER,
-            UserProxyInterface::PERSON_HR_MANAGER,
-            UserProxyInterface::PERSON_EVALUATOR,
+            UserProxyInterface::PERSON_PLATFORM_SUPER_ADMIN,
+            UserProxyInterface::PERSON_PLATFORM_ADMIN,
+            UserProxyInterface::PERSON_ORGANIZATION_ADMIN,
+            UserProxyInterface::PERSON_STAFF,
+            UserProxyInterface::PERSON_MANAGER,
+            UserProxyInterface::PERSON_REVIEWER,
             UserProxyInterface::PERSON_AUDITOR,
-            UserProxyInterface::PERSON_CANDIDATE,
+            UserProxyInterface::PERSON_USER,
         ];
     }
 
     public static function getPersonTypesAsChoices(): array
     {
         return [
-            'Super Administrateur' => UserProxyInterface::PERSON_SUPER_ADMIN,
-            'Administrateur technique' => UserProxyInterface::PERSON_ADMIN,
-            'Administrateur institution' => UserProxyInterface::PERSON_GOV_ADMIN,
-            'Recruteur' => UserProxyInterface::PERSON_RECRUITER,
-            'Responsable RH' => UserProxyInterface::PERSON_HR_MANAGER,
-            'Évaluateur / Jury' => UserProxyInterface::PERSON_EVALUATOR,
+            'Super administrateur' => UserProxyInterface::PERSON_PLATFORM_SUPER_ADMIN,
+            'Administrateur' => UserProxyInterface::PERSON_PLATFORM_ADMIN,
+            'Administrateur organisation' => UserProxyInterface::PERSON_ORGANIZATION_ADMIN,
+            'Personnel' => UserProxyInterface::PERSON_STAFF,
+            'Manager' => UserProxyInterface::PERSON_MANAGER,
+            'Relecteur' => UserProxyInterface::PERSON_REVIEWER,
             'Auditeur' => UserProxyInterface::PERSON_AUDITOR,
-            'Candidat' => UserProxyInterface::PERSON_CANDIDATE,
+            'Utilisateur' => UserProxyInterface::PERSON_USER,
         ];
     }
 
@@ -473,22 +430,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
 
     public function __toString(): string
     {
-        return $this->getDisplayName() ?? sprintf("User %s", $this->id);
+        return $this->getDisplayName() ?? sprintf('User %s', $this->id);
     }
 
-    /**
-     * Get the value of holderId
-     */ 
     public function getHolderId(): string|null
     {
         return $this->holderId;
     }
 
-    /**
-     * Set the value of holderId
-     *
-     * @return  self
-     */ 
     public function setHolderId(?string $holderId): static
     {
         $this->holderId = $holderId;
@@ -496,19 +445,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, Ressour
         return $this;
     }
 
-    /**
-     * Get the value of holderType
-     */ 
     public function getHolderType(): string|null
     {
         return $this->holderType;
     }
 
-    /**
-     * Set the value of holderType
-     *
-     * @return  self
-     */ 
     public function setHolderType(?string $holderType): static
     {
         $this->holderType = $holderType;

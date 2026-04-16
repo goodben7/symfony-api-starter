@@ -1,13 +1,12 @@
 <?php
 
-namespace App\Dto;
+namespace App\User\Model;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class UpdateUserDto
+class UpdateUserModel
 {
     public function __construct(
-        
         #[Assert\Email]
         public ?string $email = null,
 
@@ -17,7 +16,8 @@ class UpdateUserDto
         #[Assert\Length(max: 120)]
         public ?string $displayName = null,
 
-    )
-    {
+        #[Assert\Length(max: 16)]
+        public ?string $userId = null,
+    ) {
     }
 }

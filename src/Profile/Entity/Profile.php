@@ -1,28 +1,29 @@
 <?php
 
-namespace App\Entity;
+namespace App\Profile\Entity;
 
-use ApiPlatform\Metadata\Get;
-use App\Doctrine\IdGenerator;
-use ApiPlatform\Metadata\Post;
-use Doctrine\DBAL\Types\Types;
-use ApiPlatform\Metadata\Patch;
-use Doctrine\ORM\Mapping as ORM;
-use App\Model\RessourceInterface;
-use ApiPlatform\Metadata\ApiFilter;
-use ApiPlatform\Metadata\ApiResource;
-use App\Repository\ProfileRepository;
-use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Doctrine\Common\State\PersistProcessor;
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
-use ApiPlatform\Doctrine\Orm\State\ItemProvider;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
-use Symfony\Component\Serializer\Attribute\Groups;
 use ApiPlatform\Doctrine\Orm\State\CollectionProvider;
+use ApiPlatform\Doctrine\Orm\State\ItemProvider;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use ApiPlatform\Metadata\Patch;
+use ApiPlatform\Metadata\Post;
+use App\Doctrine\IdGenerator;
+use App\Model\RessourceInterface;
+use App\Profile\Repository\ProfileRepository;
+use App\User\Entity\User;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
-use ApiPlatform\Doctrine\Common\State\PersistProcessor;
 
-#[ORM\Entity(repositoryClass: ProfileRepository::class)]  
+#[ORM\Entity(repositoryClass: ProfileRepository::class)]
 #[ORM\Table(name: '`profile`')]
 #[ORM\HasLifecycleCallbacks]
 #[ApiResource(
@@ -38,12 +39,12 @@ use ApiPlatform\Doctrine\Common\State\PersistProcessor;
         ),
         new Post(
             security: 'is_granted("ROLE_PROFILE_CREATE")',
-            denormalizationContext: ['groups' => 'profile:post',],
+            denormalizationContext: ['groups' => 'profile:post'],
             processor: PersistProcessor::class,
         ),
         new Patch(
             security: 'is_granted("ROLE_PROFILE_UPDATE")',
-            denormalizationContext: ['groups' => 'profile:patch',],
+            denormalizationContext: ['groups' => 'profile:patch'],
             processor: PersistProcessor::class,
         ),
     ]
@@ -53,13 +54,13 @@ use ApiPlatform\Doctrine\Common\State\PersistProcessor;
     'label' => 'ipartial',
     'personType' => 'exact',
     'permissions' => 'exact',
-    'active' => 'exact'
+    'active' => 'exact',
 ])]
 #[ApiFilter(OrderFilter::class, properties: ['createdAt', 'updatedAt'])]
 #[ApiFilter(DateFilter::class, properties: ['createdAt', 'updatedAt'])]
-class Profile implements RessourceInterface 
+class Profile implements RessourceInterface
 {
-    public const string ID_PREFIX = "PR";
+    public const string ID_PREFIX = 'PR';
 
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'CUSTOM')]
@@ -103,7 +104,7 @@ class Profile implements RessourceInterface
         return $this->label;
     }
 
-    public function setLabel(string $label): static 
+    public function setLabel(string $label): static
     {
         $this->label = $label;
 

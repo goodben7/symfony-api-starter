@@ -7,44 +7,15 @@ use App\Model\Permission;
 class PermissionManager
 {
     private static ?PermissionManager $instance = null;
-    private ?string $projectDir = null;
 
-    public function __construct()
+    public function __construct(private readonly string $projectDir)
     {
-        $this->detectProjectDir();
-    }
-
-    private function detectProjectDir(): void
-    {
-        if (null !== $this->projectDir) {
-            return;
-        }
-
-        $r = new \ReflectionObject($this);
-
-        if (!is_file($dir = $r->getFileName())) {
-            throw new \LogicException(sprintf('Cannot auto-detect project dir for class "%s".', $r->getName()));
-        }
-
-        $dir = $rootDir = \dirname($dir);
-        while (!is_file($dir . '/composer.json')) {
-            if ($dir === \dirname($dir)) {
-                $this->projectDir = $rootDir;
-                return;
-            }
-            $dir = \dirname($dir);
-        }
-        
-        $this->projectDir = $dir;
+        self::$instance ??= $this;
     }
 
     public static function getInstance(): self
     {
-        if (null === self::$instance) {
-            self::$instance = new self();
-        }
-
-        return self::$instance;
+        return self::$instance ??= new self(\dirname(__DIR__, 2));
     }
 
     /**
@@ -53,6 +24,18 @@ class PermissionManager
     public function getPermissions(): array
     {
         $configFile = sprintf('%s/config/permissions.php', $this->projectDir);
+        $appConfigFile = sprintf('%s/config/app.php', $this->projectDir);
+
+        if (file_exists($appConfigFile)) {
+            $app = require $appConfigFile;
+            $permissions = $app['permissions'] ?? null;
+
+            if (!is_callable($permissions)) {
+                throw new \RuntimeException(sprintf('Invalid app config (missing "permissions" callable): %s', $appConfigFile));
+            }
+
+            return iterator_to_array($permissions());
+        }
         
         if (!file_exists($configFile)) {
             throw new \RuntimeException(sprintf('Le fichier de configuration des permissions n\'existe pas: %s', $configFile));

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Provider;
+namespace App\User\Provider;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
@@ -14,6 +14,6 @@ class UserInfoProvider implements ProviderInterface
 
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): object|array|null
     {
-        return $this->security->getUser(); 
+        return $this->security->getUser();
     }
 }

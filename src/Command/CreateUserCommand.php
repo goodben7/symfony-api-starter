@@ -2,9 +2,9 @@
 
 namespace App\Command;
 
-use App\Entity\User;
-use App\Manager\UserManager;
 use App\Model\UserProxyInterface;
+use App\User\Entity\User;
+use App\User\Manager\UserManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -13,8 +13,8 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
 #[AsCommand(
-    name: 'sn:create-user',
-    description: 'Create new user',
+    name: 'app:create-user',
+    description: 'Create a user',
 )]
 class CreateUserCommand extends Command
 {
@@ -42,7 +42,7 @@ class CreateUserCommand extends Command
 
             $u = new User();
             $u->setEmail($email);
-            $u->setPersonType(UserProxyInterface::PERSON_SUPER_ADMIN);
+            $u->setPersonType(UserProxyInterface::PERSON_PLATFORM_SUPER_ADMIN);
             $u->setPlainPassword($password);
             $u->setIsConfirmed(true);
 
@@ -59,4 +59,3 @@ class CreateUserCommand extends Command
         }
     }
 }
-

@@ -6,10 +6,7 @@ security:
     providers:
         # used to reload user from session & other features (e.g. switch_user)
         app_user_provider:
-            id: App\Provider\MultiFieldUserProvider
-            #entity:
-                #class: App\Entity\User
-                #property: email
+            id: App\User\Provider\MultiFieldUserProvider
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
@@ -18,6 +15,7 @@ security:
             pattern: ^/api/
             stateless: true
             provider: app_user_provider
+            user_checker: App\Security\UserChecker
             json_login:
                 check_path: /api/authentication_token
                 username_path: username
@@ -28,6 +26,7 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\UserChecker
 
             # activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall

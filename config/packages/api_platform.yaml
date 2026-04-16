@@ -1,6 +1,11 @@
 api_platform:
-    title: SNRP API
-    version: 1.0.0
+    mapping:
+        paths:
+            - '%kernel.project_dir%/src/User/Entity'
+            - '%kernel.project_dir%/src/Profile/Entity'
+            - '%kernel.project_dir%/src/Activity/Entity'
+    title: '%api.title%'
+    version: '%api.version%'
     formats:
         jsonld: ['application/ld+json']
         json: ['application/json']

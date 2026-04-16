@@ -1,20 +1,20 @@
 <?php
 
-namespace App\Entity;
+namespace App\Activity\Entity;
 
-use ApiPlatform\Metadata\Get;
-use Doctrine\ORM\Mapping as ORM;
-use ApiPlatform\Metadata\ApiFilter;
-use ApiPlatform\Metadata\ApiResource;
-use App\Repository\ActivityRepository;
-use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Doctrine\Orm\Filter\DateFilter;
 use ApiPlatform\Doctrine\Orm\Filter\OrderFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
+use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiResource;
+use ApiPlatform\Metadata\Get;
+use ApiPlatform\Metadata\GetCollection;
+use App\Activity\Repository\ActivityRepository;
+use App\User\Entity\User;
+use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
-
-#[ORM\Entity(repositoryClass: ActivityRepository::class)]   
+#[ORM\Entity(repositoryClass: ActivityRepository::class)]
 #[ORM\Table(name: '`activity`')]
 #[ApiResource(
     operations: [
@@ -70,7 +70,7 @@ class Activity
     private ?\DateTimeImmutable $date = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(name: 'AC_TRIGGERED_BY', nullable: true, referencedColumnName:'US_ID')]
+    #[ORM\JoinColumn(name: 'AC_TRIGGERED_BY', nullable: true, referencedColumnName: 'US_ID')]
     #[Groups(['activity:view'])]
     private ?User $triggeredBy = null;
 
@@ -151,19 +151,11 @@ class Activity
         return $this;
     }
 
-    /**
-     * Get the value of triggeredBy
-     */ 
     public function getTriggeredBy(): User|null
     {
         return $this->triggeredBy;
     }
 
-    /**
-     * Set the value of triggeredBy
-     *
-     * @return  self
-     */ 
     public function setTriggeredBy(?User $triggeredBy): static
     {
         $this->triggeredBy = $triggeredBy;

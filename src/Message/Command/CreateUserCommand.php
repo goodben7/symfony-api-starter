@@ -2,7 +2,7 @@
 
 namespace App\Message\Command;
 
-use App\Model\NewUserModel;
+use App\User\Model\NewUserModel;
 
 class CreateUserCommand extends NewUserModel implements CommandInterface {
 }

@@ -1,15 +1,14 @@
 <?php
 
-namespace App\Model;
+namespace App\User\Model;
 
-use App\Entity\Profile;
 use App\Enum\EntityType;
+use App\Profile\Entity\Profile;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class NewUserModel
 {
     public function __construct(
-        
         #[Assert\Email]
         public ?string $email = null,
 
@@ -32,8 +31,6 @@ class NewUserModel
 
         #[Assert\Choice(callback: [EntityType::class, 'getAll'], message: 'Invalid holder type.')]
         public ?string $holderType = null,
-
-    )
-    {
+    ) {
     }
 }

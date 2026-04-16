@@ -1,22 +1,18 @@
 <?php
 
-namespace App\State;
+namespace App\User\State;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
-use App\Manager\UserManager;
-use App\Model\UpdateUserModel;
+use App\User\Manager\UserManager;
+use App\User\Model\UpdateUserModel;
 
 class UpdateUserProcessor implements ProcessorInterface
 {
     public function __construct(private UserManager $manager)
     {
-        
     }
 
-    /**
-     * @param \App\Dto\UpdateUserDto $data 
-     */
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = [])
     {
         $model = new UpdateUserModel(
@@ -25,6 +21,6 @@ class UpdateUserProcessor implements ProcessorInterface
             $data->displayName
         );
 
-        return $this->manager->updateFrom($uriVariables['id'], $model); 
+        return $this->manager->updateFrom($uriVariables['id'], $model);
     }
 }

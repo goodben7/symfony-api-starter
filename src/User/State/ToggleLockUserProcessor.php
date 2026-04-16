@@ -1,10 +1,10 @@
 <?php
 
-namespace App\State;
+namespace App\User\State;
 
-use App\Manager\UserManager;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use App\User\Manager\UserManager;
 
 readonly class ToggleLockUserProcessor implements ProcessorInterface
 {
